@@ -1,0 +1,1625 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WORLD ORDER 0.3</title>
+<style>
+:root {
+  --bg:#0c121b;
+  --panel:#172333;
+  --panel2:#203247;
+  --line:#344b62;
+  --gold:#e2b85e;
+  --text:#edf2f8;
+  --muted:#aab8c8;
+  --green:#65c69a;
+  --red:#ec8585;
+  --blue:#80b6e8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  padding:22px 15px;text-align:center;
+  background:#111d2b;border-bottom:2px solid var(--gold);
+}
+header h1{
+  color:var(--gold);letter-spacing:6px;margin:0 0 7px;
+  font-size:clamp(24px,5vw,38px);
+}
+header p{margin:0;color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:14px}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;padding:16px;margin:12px 0;
+}
+h2,h3{color:var(--gold)}
+h2{font-size:20px}
+h3{font-size:16px}
+p{line-height:1.45}
+small,.muted{color:var(--muted)}
+button,input,select,textarea{
+  font:inherit;border-radius:6px;padding:10px;
+}
+button{
+  cursor:pointer;border:1px solid #a9823f;
+  background:var(--gold);color:#18202a;
+  font-weight:bold;margin:4px;
+}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{
+  background:#263c52;color:var(--text);border-color:#526980;
+}
+button.danger{background:#8d4148;color:white;border-color:#ba7378}
+input,select,textarea{
+  width:100%;background:#0e1824;color:var(--text);
+  border:1px solid #52677e;margin:5px 0;
+}
+textarea{min-height:105px;resize:vertical}
+.hidden{display:none!important}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+  gap:10px;
+}
+.stat{
+  background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:12px;
+}
+.stat strong{display:block;font-size:13px;color:var(--muted)}
+.stat .number{font-size:24px;font-weight:bold;margin:8px 0}
+.bar{height:8px;background:#0d1722;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:var(--green);border-radius:8px}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tab{
+  background:#263a50;color:var(--text);border:1px solid #536b83;
+}
+.tab.active{background:var(--gold);color:#18202a}
+.notice{
+  background:#25384c;padding:12px;border-left:4px solid var(--gold);
+  border-radius:5px;margin:10px 0;
+}
+.good{color:var(--green)}
+.bad{color:var(--red)}
+.blue{color:var(--blue)}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.tag{
+  display:inline-block;border-radius:20px;padding:4px 9px;
+  background:#2d4359;color:#dbe8f5;font-size:12px;margin:2px;
+}
+.tag.bad{background:#542d35;color:#ffd0d0}
+.tag.good{background:#1e4a3b;color:#c5ffe3}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+#history{max-height:400px;overflow:auto}
+#history p{border-bottom:1px solid var(--line);padding-bottom:8px}
+#proposal{margin-top:12px}
+.proposal-card{border:1px solid var(--gold);padding:14px;border-radius:8px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:600px){
+  main{padding:7px}
+  .panel{padding:12px}
+  .row{display:block}
+  header h1{letter-spacing:3px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WORLD ORDER</h1>
+  <p>Govern a country. Shape the world. Live with the consequences.</p>
+  <small>Version 0.3 — Historical scenario preset: 28 December 2026</small>
+</header>
+
+<main>
+
+<!-- START SCREEN -->
+<section id="setup" class="panel">
+  <h2>NEW CAMPAIGN</h2>
+  <p>Choose the country you want to govern.</p>
+
+  <label for="countryChoice">Country</label>
+  <select id="countryChoice">
+    <option>Israel</option>
+    <option>United States</option>
+    <option>Iran</option>
+    <option>United Kingdom</option>
+    <option>France</option>
+    <option>Germany</option>
+    <option>Egypt</option>
+    <option>Jordan</option>
+    <option>Lebanon</option>
+    <option>Saudi Arabia</option>
+    <option>United Arab Emirates</option>
+    <option>Turkey</option>
+    <option>China</option>
+    <option>Russia</option>
+    <option>India</option>
+    <option>Brazil</option>
+    <option>Japan</option>
+    <option>Canada</option>
+    <option>Australia</option>
+    <option>South Africa</option>
+  </select>
+
+  <label for="difficultyChoice">Difficulty</label>
+  <select id="difficultyChoice">
+    <option>Easy</option>
+    <option selected>Realistic</option>
+    <option>Hard</option>
+  </select>
+
+  <div class="notice">
+    <b>Starting snapshot: December 28, 2026</b>
+    <p>This is a historical scenario preset, not a live news feed. The Iran–Israel conflict is represented as active in this scenario. Other diplomatic scores are simplified game estimates, not official measurements.</p>
+  </div>
+
+  <button onclick="startCampaign()">START CAMPAIGN</button>
+  <button class="secondary" id="loadButton" onclick="loadCampaign()">LOAD AUTOSAVE</button>
+  <p class="muted">The game saves your campaign in this browser on this computer.</p>
+</section>
+
+<!-- GAME -->
+<section id="game" class="hidden">
+
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <small>YOUR COUNTRY</small>
+        <h2 id="countryName">—</h2>
+      </div>
+      <div>
+        <small>DATE</small>
+        <h2 id="dateDisplay">—</h2>
+      </div>
+      <div>
+        <small>GOVERNMENT</small>
+        <h2 id="governmentDisplay">—</h2>
+      </div>
+      <div>
+        <small>CAMPAIGN STATUS</small>
+        <h2 id="statusDisplay" class="good">Running</h2>
+      </div>
+    </div>
+    <div id="systemDescription" class="notice"></div>
+  </div>
+
+  <div class="grid" id="stats"></div>
+
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('overview',this)">Overview</button>
+      <button class="tab" onclick="showTab('orders',this)">Government orders</button>
+      <button class="tab" onclick="showTab('projects',this)">Projects & laws</button>
+      <button class="tab" onclick="showTab('diplomacy',this)">Diplomacy</button>
+      <button class="tab" onclick="showTab('society',this)">Society</button>
+      <button class="tab" onclick="showTab('history',this)">History</button>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section id="overview" class="panel">
+    <h2>National overview</h2>
+    <div id="overviewText"></div>
+    <h3>Latest event</h3>
+    <div id="latestEvent" class="notice"></div>
+    <h3>Current public demonstrations</h3>
+    <div id="protestSummary"></div>
+    <div class="row">
+      <button onclick="meetDemonstrators()">Meet demonstration representatives</button>
+      <button class="secondary" onclick="publishConsultation()">Open public consultation</button>
+    </div>
+    <p class="muted">In a democracy, public demonstrations are a normal part of political life. Citizens can organize, criticize the government, and demand changes.</p>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="orders" class="panel hidden">
+    <h2>Government orders</h2>
+    <p>Write what you want the government to do. The game will identify the type of decision and produce a proposal with estimated costs, consequences, and possible resistance.</p>
+
+    <textarea id="orderInput" placeholder="Examples:
+Organize a national festival.
+Make going to religious places illegal.
+Build a school in Iran.
+Create stronger protections against discrimination.
+Declare war on Iran.
+Reduce taxes.
+Fund public hospitals.
+Call an early election."></textarea>
+
+    <button onclick="analyzeOrder()">ANALYZE ORDER</button>
+
+    <div id="proposal"></div>
+
+    <hr style="border-color:var(--line);margin:20px 0">
+
+    <h3>Example orders</h3>
+    <button class="secondary" onclick="quickOrder('Organize a national festival')">Organize a festival</button>
+    <button class="secondary" onclick="quickOrder('Fund public hospitals')">Hospitals</button>
+    <button class="secondary" onclick="quickOrder('Build more public schools')">Schools</button>
+    <button class="secondary" onclick="quickOrder('Make going to religious places illegal')">Ban religious gatherings</button>
+    <button class="secondary" onclick="quickOrder('Create a law protecting gay people from discrimination')">LGBTQ+ protections</button>
+    <button class="secondary" onclick="quickOrder('Introduce the death penalty')">Death penalty policy</button>
+    <button class="secondary" onclick="quickOrder('Improve public transport')">Public transport</button>
+    <button class="secondary" onclick="quickOrder('Call an early election')">Early election</button>
+    <button class="secondary" onclick="quickOrder('Invest in renewable energy')">Renewable energy</button>
+    <button class="secondary" onclick="quickOrder('Improve relations with Iran')">Diplomatic outreach</button>
+    <button class="secondary" onclick="quickOrder('Negotiate a ceasefire with Iran')">Ceasefire talks</button>
+    <button class="secondary" onclick="quickOrder('Declare war on Iran')">War declaration proposal</button>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="panel hidden">
+    <h2>Projects, laws and court cases</h2>
+    <div id="projectList"></div>
+    <h3>Pending court reviews</h3>
+    <div id="courtList"></div>
+    <h3>Government promises</h3>
+    <div id="promiseList"></div>
+  </section>
+
+  <!-- DIPLOMACY -->
+  <section id="diplomacy" class="panel hidden">
+    <h2>International relations</h2>
+    <p>Foreign governments have their own interests. They can reject proposals, change their policies, or react to what your government does.</p>
+
+    <label for="diplomacyTarget">Country</label>
+    <select id="diplomacyTarget"></select>
+
+    <label for="diplomacyAction">Diplomatic action</label>
+    <select id="diplomacyAction">
+      <option value="dialogue">Request diplomatic talks</option>
+      <option value="aid">Offer humanitarian assistance</option>
+      <option value="trade">Propose a trade agreement</option>
+      <option value="sanctions">Impose economic sanctions</option>
+      <option value="treaty">Propose a treaty or alliance</option>
+      <option value="peace">Request ceasefire or peace negotiations</option>
+    </select>
+
+    <button onclick="diplomaticAction()">SUBMIT DIPLOMATIC INITIATIVE</button>
+
+    <h3>Relations with other countries</h3>
+    <div id="relationsList"></div>
+    <p class="muted">War and conflict are represented at a high political level. The simulation does not provide battlefield tactics or instructions for real-world violence.</p>
+  </section>
+
+  <!-- SOCIETY -->
+  <section id="society" class="panel hidden">
+    <h2>Population and society</h2>
+    <p>Different communities have different needs and opinions. No group has a single shared view.</p>
+    <div id="groupsList"></div>
+    <h3>Rights and freedoms</h3>
+    <div id="rightsText"></div>
+    <h3>Political institutions</h3>
+    <div id="institutionsText"></div>
+    <h3>Election information</h3>
+    <div id="electionText"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section id="history" class="panel hidden">
+    <h2>National history</h2>
+    <p>Decisions and events are remembered throughout the campaign.</p>
+    <div id="historyLog"></div>
+  </section>
+
+  <!-- ANNOUNCEMENTS -->
+  <div class="panel">
+    <h2>Public announcements</h2>
+    <p>Tell the population what the government intends to do. Announcements create expectations. If you do not deliver, citizens can lose trust.</p>
+    <textarea id="announcementInput" placeholder="Example: Our government promises to invest in public education."></textarea>
+    <button onclick="publishAnnouncement()">PUBLISH ANNOUNCEMENT</button>
+  </div>
+
+  <!-- MONTHLY TURN -->
+  <div class="panel">
+    <h2>Monthly turn</h2>
+    <p>Projects advance, institutions respond, the economy changes, demonstrations may occur, and other governments make their own decisions.</p>
+    <button id="nextMonthButton" onclick="advanceMonth()">END MONTH →</button>
+    <button class="secondary" onclick="saveCampaign()">SAVE CAMPAIGN</button>
+    <button class="danger" onclick="newCampaign()">NEW CAMPAIGN</button>
+    <div id="engineStatus" class="muted">Simulation ready.</div>
+  </div>
+
+</section>
+
+<div class="footer">WORLD ORDER 0.3 — A fictional political simulation. Real-world starting information is simplified and dated.</div>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================
+   WORLD ORDER 0.3
+   A single-file political and diplomatic simulation.
+   All conflict is modeled at a high political level.
+   ========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const COUNTRIES = [
+  "Israel","Iran","United States","United Kingdom","France",
+  "Germany","Egypt","Jordan","Lebanon","Saudi Arabia",
+  "United Arab Emirates","Turkey","China","Russia","India",
+  "Brazil","Japan","Canada","Australia","South Africa"
+];
+
+const ISRAEL_RELATIONS = {
+  "Iran":-96,
+  "United States":76,
+  "United Kingdom":28,
+  "France":18,
+  "Germany":27,
+  "Egypt":12,
+  "Jordan":10,
+  "Lebanon":-72,
+  "Saudi Arabia":4,
+  "United Arab Emirates":32,
+  "Turkey":-24,
+  "China":8,
+  "Russia":-8,
+  "India":30,
+  "Brazil":8,
+  "Japan":25,
+  "Canada":28,
+  "Australia":25,
+  "South Africa":-30
+};
+
+const ACTIVE_CONFLICTS = [
+  {
+    a:"Israel",b:"Iran",active:true,
+    label:"Iran–Israel conflict",
+    note:"The December 2026 scenario represents this conflict as active."
+  },
+  {
+    a:"Iran",b:"United States",active:true,
+    label:"Iran–United States conflict",
+    note:"The December 2026 scenario represents hostilities as unresolved."
+  }
+];
+
+let G = null;
+
+function clamp(value,min=0,max=100) {
+  return Math.max(min,Math.min(max,value));
+}
+function random(min,max) {
+  return Math.random()*(max-min)+min;
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function monthName(month) {
+  return [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ][month-1];
+}
+function dateText() {
+  return monthName(G.month)+" "+G.year;
+}
+function hasAny(text,words) {
+  return words.some(word=>text.includes(word));
+}
+function findCountry(text) {
+  const lower=text.toLowerCase();
+  return COUNTRIES.find(c=>lower.includes(c.toLowerCase())) || "";
+}
+function getRelation(name) {
+  return G.relations.find(r=>r.country===name);
+}
+function isAtWar(a,b) {
+  return G.conflicts.some(c=>c.active &&
+    ((c.a===a && c.b===b)||(c.a===b && c.b===a)));
+}
+function countryInConflict(name) {
+  return G.conflicts.some(c=>c.active && (c.a===name||c.b===name));
+}
+function addHistory(message) {
+  G.history.unshift("["+dateText()+"] "+message);
+  G.history=G.history.slice(0,250);
+}
+function setEvent(message) {
+  G.latestEvent=message;
+  addHistory("WORLD EVENT: "+message);
+}
+function setStatus(message) {
+  $("engineStatus").textContent=message;
+}
+
+function makeRelations(country) {
+  return COUNTRIES.filter(c=>c!==country).map(name=>{
+    let score=0;
+    if(country==="Israel") score=ISRAEL_RELATIONS[name]??0;
+    else if(name==="Israel" && country==="Iran") score=-96;
+    else if(name==="Iran" && country==="Israel") score=-96;
+    else if(name==="United States" && country==="Iran") score=-85;
+    else if(name==="Iran" && country==="United States") score=-85;
+    else if(name==="United States" && country==="Israel") score=76;
+    else if(name==="Israel" && country==="United States") score=76;
+    else if(name==="United Kingdom" || country==="United Kingdom") score=15;
+    else if(name==="France" || country==="France") score=10;
+    else score=random(-8,20);
+    return {country:name,score:score};
+  });
+}
+
+function startCampaign() {
+  const country=$("countryChoice").value;
+  const difficulty=$("difficultyChoice").value;
+  const multiplier=difficulty==="Easy"?1.2:(difficulty==="Hard"?.8:1);
+
+  G={
+    country,
+    difficulty,
+    multiplier,
+    month:12,
+    year:2026,
+    elapsed:0,
+    money:100,
+    debt:35,
+    economy:55,
+    approval:58,
+    stability:65,
+    trust:58,
+    rights:72,
+    readiness:52,
+    reputation:48,
+    education:55,
+    healthcare:55,
+    environment:48,
+    tourism:42,
+    coalition:58,
+    protest:8,
+    governmentType:country==="Israel"?"Parliamentary democracy":"Country-specific system (simplified)",
+    legislature:country==="Israel"?"Knesset": "National legislature",
+    democracy:country==="Israel",
+    electionMonths:48,
+    earlyElection:false,
+    relations:makeRelations(country),
+    conflicts:JSON.parse(JSON.stringify(ACTIVE_CONFLICTS)),
+    projects:[],
+    courtCases:[],
+    promises:[],
+    groups:[
+      {name:"Workers",support:56},
+      {name:"Businesses",support:54},
+      {name:"Students",support:58},
+      {name:"Families",support:59},
+      {name:"Religious communities",support:55},
+      {name:"Minority communities",support:53},
+      {name:"Public service workers",support:57},
+      {name:"Rural communities",support:55}
+    ],
+    history:[],
+    latestEvent:"Your government has taken office.",
+    proposal:null,
+    running:true,
+    policyArchive:[]
+  };
+
+  if(country==="Israel") {
+    G.systemDescription=
+      "Israel is represented as a parliamentary democracy. The Knesset has 120 members, legislation is handled by the Knesset, the government depends on its confidence, and the judiciary is institutionally separate. Elections can occur before the maximum four-year term.";
+    addHistory("Israel campaign opened using the December 28, 2026 historical scenario preset.");
+    addHistory("The Knesset is represented as a 120-member parliament. The government is subject to parliamentary confidence.");
+    addHistory("The Iran–Israel conflict is active in this scenario. Normal diplomatic and development projects face severe obstacles.");
+  } else {
+    G.systemDescription=
+      "This country's constitutional and political details are simplified in this prototype. Its institutions, relations and public opinion are modeled as game estimates.";
+    addHistory("Campaign opened for "+country+". Country-specific constitutional details are simplified in this prototype.");
+  }
+
+  $("setup").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("countryName").textContent=country;
+  $("systemDescription").textContent=G.systemDescription;
+
+  if(country==="Iran") {
+    G.governmentType="Islamic Republic";
+    G.democracy=false;
+    G.legislature="Islamic Consultative Assembly";
+  }
+
+  if(country==="China") {
+    G.governmentType="One-party state";
+    G.democracy=false;
+  }
+
+  if(country==="Russia") {
+    G.governmentType="Presidential republic (simplified)";
+    G.democracy=false;
+  }
+
+  fillDiplomacyTargets();
+  render();
+  saveCampaign();
+  setStatus("Campaign started. Simulation ready.");
+}
+
+function newCampaign() {
+  if(!confirm("Start a new campaign? Your current autosave will be replaced.")) return;
+  localStorage.removeItem("WORLD_ORDER_SAVE");
+  $("game").classList.add("hidden");
+  $("setup").classList.remove("hidden");
+}
+
+function saveCampaign() {
+  if(!G) return;
+  try {
+    localStorage.setItem("WORLD_ORDER_SAVE",JSON.stringify(G));
+    setStatus("Campaign saved in this browser.");
+  } catch(error) {
+    setStatus("Could not save. Browser storage may be disabled.");
+  }
+}
+
+function loadCampaign() {
+  try {
+    const saved=localStorage.getItem("WORLD_ORDER_SAVE");
+    if(!saved) {
+      alert("No saved campaign was found.");
+      return;
+    }
+    G=JSON.parse(saved);
+    if(!G || !G.country || !G.relations) throw new Error("Invalid save");
+    $("setup").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    $("countryName").textContent=G.country;
+    $("systemDescription").textContent=G.systemDescription||"Saved campaign.";
+    fillDiplomacyTargets();
+    render();
+    setStatus("Autosave loaded.");
+  } catch(error) {
+    alert("The saved campaign could not be loaded.");
+  }
+}
+
+function fillDiplomacyTargets() {
+  $("diplomacyTarget").innerHTML=G.relations.map(r=>
+    '<option value="'+escapeHTML(r.country)+'">'+escapeHTML(r.country)+'</option>'
+  ).join("");
+}
+
+function showTab(id,button) {
+  ["overview","orders","projects","diplomacy","society","history"].forEach(tab=>{
+    $(tab).classList.add("hidden");
+  });
+  $(id).classList.remove("hidden");
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+}
+
+function renderStats() {
+  const list=[
+    ["Treasury",G.money,"budget units",500],
+    ["National debt",G.debt,"/100",100],
+    ["Economy",G.economy,"/100",100],
+    ["Public approval",G.approval,"/100",100],
+    ["Political stability",G.stability,"/100",100],
+    ["Public trust",G.trust,"/100",100],
+    ["Rights and freedoms",G.rights,"/100",100],
+    ["Defense readiness",G.readiness,"/100",100],
+    ["International reputation",G.reputation,"/100",100],
+    ["Education",G.education,"/100",100],
+    ["Healthcare",G.healthcare,"/100",100],
+    ["Environment",G.environment,"/100",100]
+  ];
+
+  $("stats").innerHTML=list.map(([name,value,unit,max])=>{
+    const percent=clamp(value/max*100);
+    return '<div class="stat"><strong>'+name+'</strong>'+
+      '<div class="number">'+Math.round(value)+' <small>'+unit+'</small></div>'+
+      '<div class="bar"><div class="fill" style="width:'+percent+'%"></div></div></div>';
+  }).join("");
+}
+
+function renderOverview() {
+  $("dateDisplay").textContent=dateText();
+  $("governmentDisplay").textContent=G.governmentType;
+  $("statusDisplay").textContent=G.running?"Running":"Collapsed";
+  $("statusDisplay").className=G.running?"good":"bad";
+  $("systemDescription").textContent=G.systemDescription;
+  $("latestEvent").textContent=G.latestEvent;
+
+  $("overviewText").innerHTML=
+    "<p><b>Government:</b> "+escapeHTML(G.governmentType)+"</p>"+
+    "<p><b>Political system:</b> "+(G.democracy?"Democratic institutions active":"Democratic checks are limited or inactive")+"</p>"+
+    "<p><b>Active international conflicts involving your country:</b> "+
+    G.conflicts.filter(c=>c.active && (c.a===G.country||c.b===G.country)).length+"</p>"+
+    "<p><b>Months until scheduled election:</b> "+
+    (G.democracy?G.electionMonths:"Not modeled under this system")+"</p>";
+
+  $("protestSummary").innerHTML=
+    '<div class="grid"><div class="stat"><strong>Demonstration activity</strong>'+
+    '<div class="number">'+Math.round(G.protest)+'/100</div>'+
+    '<div class="bar"><div class="fill" style="width:'+G.protest+'%"></div></div></div>'+
+    '<div class="stat"><strong>Public approval</strong>'+
+    '<div class="number">'+Math.round(G.approval)+'/100</div>'+
+    '<div class="bar"><div class="fill" style="width:'+G.approval+'%"></div></div></div></div>';
+
+  if(G.protest>=55) {
+    $("protestSummary").innerHTML+='<p class="bad">Large demonstrations are taking place. The government faces strong public pressure.</p>';
+  } else if(G.protest>=25) {
+    $("protestSummary").innerHTML+='<p class="blue">Public demonstrations are taking place in response to current policies.</p>';
+  } else {
+    $("protestSummary").innerHTML+='<p class="good">Demonstration activity is currently limited.</p>';
+  }
+}
+
+function renderProjects() {
+  $("projectList").innerHTML=G.projects.length?G.projects.map(p=>{
+    const blocked=p.blockedByConflict && isTargetInConflict(p.target);
+    return '<div class="item"><b>'+escapeHTML(p.name)+'</b>'+
+      '<p>'+escapeHTML(p.description)+'</p>'+
+      '<p><span class="tag">'+(blocked?"STALLED":"IN PROGRESS")+'</span>'+
+      '<span class="tag">'+p.left+' months remaining</span></p>'+
+      (blocked?'<p class="bad">Access is blocked by the active conflict. The project cannot progress normally.</p>':
+      '<div class="bar"><div class="fill" style="width:'+((p.total-p.left)/p.total*100)+'%"></div></div>')+
+      '</div>';
+  }).join(""):"<p>No active projects.</p>";
+
+  $("courtList").innerHTML=G.courtCases.length?G.courtCases.map(c=>
+    '<div class="item"><b>'+escapeHTML(c.name)+'</b>'+
+    '<p>Judicial review expected in '+c.left+' months.</p>'+
+    '<span class="tag bad">UNDER REVIEW</span></div>'
+  ).join(""):"<p>No pending court cases.</p>";
+
+  $("promiseList").innerHTML=G.promises.length?G.promises.map(p=>
+    '<div class="item"><b>'+escapeHTML(p.text)+'</b>'+
+    '<p>'+p.left+' months remain to deliver.</p></div>'
+  ).join(""):"<p>No outstanding public promises.</p>";
+}
+
+function renderRelations() {
+  $("relationsList").innerHTML=G.relations.map(r=>{
+    const active=isAtWar(G.country,r.country);
+    const status=active?"ACTIVE CONFLICT":
+      (r.score>=40?"Friendly":
+      (r.score>=10?"Working relations":
+      (r.score>-25?"Cool relations":"Hostile relations")));
+    return '<div class="item"><div class="row"><div><b>'+
+      escapeHTML(r.country)+'</b><br><small>'+status+'</small></div>'+
+      '<div><b>'+Math.round(r.score)+'/100</b>'+
+      '<div class="bar"><div class="fill" style="width:'+clamp((r.score+100)/2)+'%"></div></div></div></div></div>';
+  }).join("");
+}
+
+function renderSociety() {
+  $("groupsList").innerHTML=G.groups.map(g=>
+    '<div class="item"><b>'+escapeHTML(g.name)+'</b> — '+Math.round(g.support)+'/100'+
+    '<div class="bar"><div class="fill" style="width:'+g.support+'%"></div></div></div>'
+  ).join("");
+
+  $("rightsText").innerHTML=
+    "<p>Rights and freedoms: <b>"+Math.round(G.rights)+"/100</b></p>"+
+    "<p>Public trust: <b>"+Math.round(G.trust)+"/100</b></p>"+
+    "<p>Demonstration activity: <b>"+Math.round(G.protest)+"/100</b></p>";
+
+  $("institutionsText").innerHTML=
+    "<p>Legislature: "+escapeHTML(G.legislature)+"</p>"+
+    "<p>Government system: "+escapeHTML(G.governmentType)+"</p>"+
+    "<p>Judicial review: "+(G.democracy?"Active in this simulation":"Limited or inactive in this simulation")+"</p>";
+
+  $("electionText").innerHTML=G.democracy?
+    "<p>Election term countdown: "+G.electionMonths+" months.</p>"+
+    "<p>The election may occur earlier if parliament dissolves or a government crisis triggers an early election.</p>":
+    "<p>Regular competitive elections are not currently modeled as active under this government system.</p>";
+}
+
+function renderHistory() {
+  $("historyLog").innerHTML=G.history.map(h=>"<p>"+escapeHTML(h)+"</p>").join("");
+}
+
+function render() {
+  if(!G)return;
+  renderStats();
+  renderOverview();
+  renderProjects();
+  renderRelations();
+  renderSociety();
+  renderHistory();
+}
+
+function quickOrder(text) {
+  $("orderInput").value=text;
+  analyzeOrder();
+}
+
+function newProposal(data) {
+  G.proposal=data;
+  renderProposal();
+}
+
+function renderProposal() {
+  const p=G.proposal;
+  if(!p) {
+    $("proposal").innerHTML="";
+    return;
+  }
+  const effects=Object.entries(p.effects||{}).map(([key,value])=>
+    '<li>'+escapeHTML(key)+': '+(value>0?"+":"")+value+'</li>'
+  ).join("");
+
+  $("proposal").innerHTML=
+    '<div class="proposal-card">'+
+    '<h3>GOVERNMENT BRIEFING</h3>'+
+    '<span class="tag">'+escapeHTML(p.type)+'</span>'+
+    '<span class="tag '+(p.risk==="High"||p.risk==="Very high"?"bad":"")+'">Risk: '+escapeHTML(p.risk)+'</span>'+
+    '<p><b>Proposed action:</b> '+escapeHTML(p.text)+'</p>'+
+    '<p>'+escapeHTML(p.description)+'</p>'+
+    '<p><b>Estimated cost:</b> '+p.cost+' budget units</p>'+
+    '<p><b>Estimated duration:</b> '+p.months+' months</p>'+
+    (p.requirement?'<p class="bad"><b>Important obstacle:</b> '+escapeHTML(p.requirement)+'</p>':'')+
+    (effects?'<p><b>Estimated effects if completed:</b></p><ul>'+effects+'</ul>':'')+
+    '<p class="muted">These are game estimates, not guarantees. Parliament, courts, public opinion, foreign governments, and unexpected events can change the outcome.</p>'+
+    '<button onclick="approveProposal()">APPROVE ORDER</button>'+
+    '<button class="secondary" onclick="cancelProposal()">CANCEL</button>'+
+    '</div>';
+}
+
+function cancelProposal() {
+  G.proposal=null;
+  $("proposal").innerHTML='<p class="muted">Proposal cancelled.</p>';
+}
+
+function analyzeOrder() {
+  if(!G || !G.running)return;
+  const text=$("orderInput").value.trim();
+  if(!text) {
+    alert("Write a government order first.");
+    return;
+  }
+
+  const s=text.toLowerCase();
+  const target=findCountry(s);
+  let p={
+    text,
+    type:"Government initiative",
+    description:"The game could not identify a specific policy category. Try naming the policy area more clearly.",
+    cost:8,months:3,risk:"Uncertain",
+    effects:{approval:1},
+    kind:"project",
+    target:"",
+    requiresVote:false,
+    voteBase:0,
+    courtRisk:0,
+    blockedByConflict:false,
+    requirement:"The proposed order needs a more specific description."
+  };
+
+  // INTERNATIONAL CONFLICT — ABSTRACT POLICY LEVEL ONLY
+  if(hasAny(s,["declare war","start a war","attack ","invade ","military action against"])) {
+    if(!target) {
+      p.description="Name the country involved so the simulation can evaluate the diplomatic situation.";
+      p.requirement="No target country was identified.";
+      p.kind="invalid";
+    } else if(target===G.country) {
+      p.description="A country cannot declare war on itself.";
+      p.requirement="Choose another country.";
+      p.kind="invalid";
+    } else {
+      p.type="Declaration of war proposal";
+      p.description="A major international conflict decision. The simulation will model political, diplomatic, economic, and humanitarian consequences at a high level. It will not simulate battlefield tactics.";
+      p.cost=38;p.months=1;p.risk="Very high";p.kind="war";
+      p.target=target;p.requiresVote=G.democracy;p.voteBase=.52;
+      p.effects={stability:-12,economy:-9,approval:-9,debt:9,readiness:-4,reputation:-12};
+      p.requirement=isAtWar(G.country,target)?"A conflict is already active with this country.":"Major international consequences are expected.";
+    }
+  }
+
+  // SCHOOL OR DEVELOPMENT PROJECT IN ANOTHER COUNTRY
+  else if(hasAny(s,["school","university","classroom","education centre","education center"]) && target && target!==G.country) {
+    p.type="International education project";
+    p.description="A proposed school-building and education programme in "+target+". The project requires permission, access, staff, funding, and cooperation from local institutions.";
+    p.cost=35;p.months=8;p.risk="High";p.kind="schoolAbroad";p.target=target;
+    p.effects={reputation:5,economy:1};
+    if(countryInConflict(target)) {
+      p.blockedByConflict=true;
+      p.cost=55;
+      p.risk="Very high";
+      p.requirement="The target country is involved in an active conflict. Access, security, permits, transport, and local cooperation are severely restricted. Your own citizens may protest government spending abroad during a war.";
+      p.effects={reputation:4,approval:-3};
+    } else {
+      const relation=getRelation(target);
+      if(relation && relation.score<0) {
+        p.requirement="Relations are poor. The foreign government may reject the project or delay permission.";
+        p.cost=45;
+      }
+    }
+  }
+
+  // FESTIVALS AND CULTURE
+  else if(hasAny(s,["festival","celebration","national holiday","cultural event","parade"])) {
+    p.type="Cultural programme";
+    p.description="Organize a national festival or public cultural event. This can support tourism, cultural participation, and public morale. Different communities may want different kinds of celebrations.";
+    p.cost=7;p.months=2;p.risk="Low";p.kind="project";
+    p.effects={approval:4,tourism:8,culture:9};
+  }
+
+  // RELIGIOUS FREEDOM RESTRICTIONS
+  else if(hasAny(s,["religious places illegal","ban religious","ban worship","close religious places","prohibit worship","make going to religious places illegal","ban mosques","ban churches","ban synagogues","ban temples"])) {
+    p.type="Religious restrictions law";
+    p.description="A proposal to prohibit or restrict access to religious places. This would affect multiple communities, religious freedom, public trust, and relations with other countries.";
+    p.cost=4;p.months=1;p.risk="Very high";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.16;p.courtRisk=.92;
+    p.effects={rights:-24,stability:-12,approval:-8,trust:-15,reputation:-12};
+    p.requirement="In a democracy, the legislature and courts can reject or suspend this law. Large public demonstrations are likely.";
+  }
+
+  // CAPITAL PUNISHMENT / EXTREME CRIMINAL PENALTIES
+  else if(hasAny(s,["shoot","execute","execution","death penalty","capital punishment"])) {
+    p.type="Criminal justice law";
+    p.description="A proposed severe criminal punishment policy. The simulation evaluates it as a legal and constitutional question, including due process, judicial review, rights, public opinion, and international reactions. No execution procedures are simulated.";
+    p.cost=5;p.months=2;p.risk="Very high";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.34;p.courtRisk=.78;
+    p.effects={rights:-15,trust:-7,reputation:-8,stability:-4};
+    p.requirement="The law may face parliamentary opposition, court challenges, and international criticism.";
+  }
+
+  // LGBTQ+ PROTECTION
+  else if(hasAny(s,["gay","lgbt","lgbtq","sexual orientation"]) &&
+          hasAny(s,["protect","equal","rights","discrimination","anti-discrimination"])) {
+    p.type="Equal rights legislation";
+    p.description="Create legal protections against discrimination and improve equal access to public services and protections.";
+    p.cost=7;p.months=2;p.risk="Moderate";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.72;p.courtRisk=.08;
+    p.effects={rights:9,stability:2,trust:3,reputation:4,approval:2};
+    p.groupDelta={"Minority communities":8,"Students":2};
+  }
+
+  // RESTRICTIONS ON DEMONSTRATIONS
+  else if(hasAny(s,["ban protests","ban demonstrations","prohibit demonstrations","stop protests","make protests illegal"])) {
+    p.type="Public assembly law";
+    p.description="Restrict the right to organize public demonstrations. In a democracy, this may face parliamentary and judicial review and can increase public opposition.";
+    p.cost=4;p.months=1;p.risk="Very high";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.20;p.courtRisk=.85;
+    p.effects={rights:-20,trust:-12,stability:-7,approval:-7};
+    p.requirement="Citizens may still protest against the proposal. Courts may suspend it.";
+  }
+
+  // PROTECTION OF PUBLIC ASSEMBLY
+  else if(hasAny(s,["protect protests","protect demonstrations","protect freedom of assembly"])) {
+    p.type="Civil liberties law";
+    p.description="Strengthen legal protections for peaceful public demonstrations and political assembly.";
+    p.cost=4;p.months=2;p.risk="Low";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.75;p.courtRisk=.03;
+    p.effects={rights:8,trust:4,stability:2,reputation:3};
+  }
+
+  // STATE RELIGION
+  else if(hasAny(s,["official religion","state religion","change religion of the state","make buddhism","make judaism","make islam","make christianity"])) {
+    p.type="State religious policy";
+    p.description="Change the official religious status or state religious policy. The result depends on constitutional rules, parliament, courts, religious communities, and public opinion. Citizens' personal beliefs do not automatically change.";
+    p.cost=8;p.months=4;p.risk="High";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.30;p.courtRisk=.62;
+    p.effects={stability:-7,approval:-4,trust:-5,reputation:-3};
+    p.requirement="Strong institutional and community responses are likely.";
+  }
+
+  // CHANGE GOVERNMENT SYSTEM
+  else if(hasAny(s,["dictatorship","abolish democracy","end democracy","remove democracy"])) {
+    p.type="Constitutional change";
+    p.description="Replace democratic institutions with an authoritarian system. The simulation will model public resistance, parliamentary and judicial challenges, international reaction, and the loss of political rights.";
+    p.cost=12;p.months=4;p.risk="Very high";p.kind="systemChange";
+    p.requiresVote=G.democracy;p.voteBase=.12;p.courtRisk=.95;
+    p.effects={rights:-30,trust:-15,stability:-15,approval:-12,reputation:-15};
+    p.changeSystem="Authoritarian government";
+    p.requirement="A constitutional crisis and major public demonstrations are possible.";
+  }
+
+  else if(hasAny(s,["restore democracy","bring back democracy","return to democracy"])) {
+    p.type="Democratic transition";
+    p.description="Restore representative institutions, competitive elections, and independent oversight.";
+    p.cost=15;p.months=6;p.risk="High";p.kind="systemChange";
+    p.effects={rights:20,trust:12,stability:3,reputation:12};
+    p.changeSystem="Parliamentary democracy";
+  }
+
+  // EARLY ELECTION
+  else if(hasAny(s,["early election","call an election","call elections","dissolve parliament"])) {
+    p.type="Electoral decision";
+    p.description="Schedule an early election. Government support may change, and a new coalition may take power. The campaign continues after the election.";
+    p.cost=3;p.months=1;p.risk="Moderate";p.kind="election";
+    p.requiresVote=G.democracy;p.voteBase=.58;
+    p.effects={stability:-2,approval:1};
+  }
+
+  // EDUCATION
+  else if(hasAny(s,["school","education","university","students"])) {
+    p.type="Education investment";
+    p.description="Invest in schools, teachers, educational access, and learning resources.";
+    p.cost=15;p.months=5;p.risk="Low";p.kind="project";
+    p.effects={education:12,approval:3,economy:2};
+    p.groupDelta={"Students":7,"Families":3};
+  }
+
+  // HEALTH
+  else if(hasAny(s,["hospital","healthcare","health","medical"])) {
+    p.type="Healthcare investment";
+    p.description="Improve hospitals, health services, medical staffing, and access to treatment.";
+    p.cost=17;p.months=5;p.risk="Low";p.kind="project";
+    p.effects={healthcare:13,approval:4,stability:1};
+    p.groupDelta={"Public service workers":5,"Families":4};
+  }
+
+  // PUBLIC TRANSPORT
+  else if(hasAny(s,["transport","train","railway","bus","road"])) {
+    p.type="Infrastructure project";
+    p.description="Improve public transport and infrastructure. Construction takes time and requires continued funding.";
+    p.cost=20;p.months=7;p.risk="Moderate";p.kind="project";
+    p.effects={economy:7,approval:4,tourism:2};
+    p.groupDelta={"Workers":4,"Rural communities":5};
+  }
+
+  // ENVIRONMENT
+  else if(hasAny(s,["renewable","solar","wind","environment","clean energy"])) {
+    p.type="Environmental investment";
+    p.description="Invest in renewable energy, environmental protection, and clean infrastructure.";
+    p.cost=18;p.months=6;p.risk="Low";p.kind="project";
+    p.effects={environment:14,economy:3,trust:2};
+  }
+
+  // ECONOMY / TAXES
+  else if(hasAny(s,["reduce taxes","lower taxes","cut taxes"])) {
+    p.type="Tax policy";
+    p.description="Lower taxes. Households and some businesses may welcome this, but government revenue will fall and debt may rise.";
+    p.cost=2;p.months=1;p.risk="Moderate";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.62;
+    p.effects={approval:4,economy:2,debt:5};
+    p.groupDelta={"Businesses":5,"Workers":2};
+  }
+
+  else if(hasAny(s,["increase taxes","raise taxes","higher taxes"])) {
+    p.type="Tax policy";
+    p.description="Increase taxes. This may raise revenue for public services, while households and businesses may object.";
+    p.cost=1;p.months=1;p.risk="Moderate";p.kind="law";
+    p.requiresVote=G.democracy;p.voteBase=.55;
+    p.effects={debt:-4,approval:-3,economy:-1};
+    p.groupDelta={"Businesses":-6,"Public service workers":3};
+  }
+
+  // VOLUNTARY MIGRATION
+  else if(hasAny(s,["immigration","voluntary migration","refugee resettlement","settlement programme","settlement program"])) {
+    p.type="Voluntary migration programme";
+    p.description="Create a voluntary programme with housing, language support, services, and community consultation. Participation is voluntary and communities are not forcibly displaced.";
+    p.cost=13;p.months=5;p.risk="Moderate";p.kind="project";
+    p.effects={economy:3,stability:2,approval:1};
+  }
+
+  // EMPLOYMENT
+  else if(hasAny(s,["jobs","employment","unemployment","create work"])) {
+    p.type="Employment programme";
+    p.description="Create employment opportunities, training, and support for job seekers.";
+    p.cost=14;p.months=4;p.risk="Low";p.kind="project";
+    p.effects={economy:7,approval:4,stability:2};
+    p.groupDelta={"Workers":8,"Families":3};
+  }
+
+  // RESEARCH
+  else if(hasAny(s,["science","research","technology","innovation"])) {
+    p.type="Scientific research programme";
+    p.description="Fund universities, laboratories, research grants, and technical development.";
+    p.cost=13;p.months=6;p.risk="Low";p.kind="project";
+    p.effects={economy:5,education:5,trust:2};
+    p.groupDelta={"Students":4};
+  }
+
+  // DEFENSE BUDGET
+  else if(hasAny(s,["defense budget","defence budget","military readiness","defense readiness","defence readiness"])) {
+    p.type="Defense budget policy";
+    p.description="Change the national defense budget and readiness at a high administrative level. The simulation tracks cost, public opinion, and diplomatic consequences.";
+    p.cost=18;p.months=4;p.risk="Moderate";p.kind="project";
+    p.effects={readiness:10,debt:2,approval:-1};
+  }
+
+  // DIPLOMACY
+  else if(hasAny(s,["improve relations","diplomacy","diplomatic outreach","trade agreement","alliance","treaty"])) {
+    p.type="Diplomatic initiative";
+    p.description="Begin diplomatic outreach. The other government may accept, reject, or delay the proposal.";
+    p.cost=5;p.months=3;p.risk="Moderate";p.kind="diplomacy";
+    p.target=target;
+    p.effects={reputation:4};
+    if(target && isAtWar(G.country,target)) {
+      p.requirement="An active conflict makes normal diplomatic cooperation extremely difficult.";
+      p.risk="Very high";
+    }
+  }
+
+  // PEACE NEGOTIATIONS
+  else if(hasAny(s,["ceasefire","peace negotiation","negotiate peace","end the war","peace talks"])) {
+    p.type="Peace initiative";
+    p.description="Request ceasefire or peace negotiations. The other side may refuse, demand conditions, or agree to a limited process.";
+    p.cost=5;p.months=4;p.risk="High";p.kind="peace";
+    p.target=target;
+    p.effects={stability:3,reputation:5};
+    if(!target) p.requirement="Name the country with which you want to negotiate.";
+  }
+
+  // SANCTIONS
+  else if(hasAny(s,["sanction","sanctions","trade embargo"])) {
+    p.type="Economic sanctions";
+    p.description="Apply economic restrictions. The target may retaliate, seek other trade partners, or refuse negotiations.";
+    p.cost=3;p.months=1;p.risk="High";p.kind="sanctions";
+    p.target=target;
+    p.effects={reputation:2,economy:-2,stability:-1};
+  }
+
+  newProposal(p);
+}
+
+function approveProposal() {
+  const p=G.proposal;
+  if(!p)return;
+  if(p.kind==="invalid") {
+    alert(p.requirement||"This order cannot be approved.");
+    return;
+  }
+  if(G.money<p.cost) {
+    alert("Your treasury does not have enough budget units for this order.");
+    return;
+  }
+
+  G.money-=p.cost;
+
+  // Parliamentary review
+  if(p.requiresVote && G.democracy) {
+    let chance=p.voteBase || .5;
+    chance+=(G.approval-50)/220;
+    chance+=(G.coalition-50)/250;
+    chance=clamp(chance,0.03,.92);
+    if(Math.random()>chance) {
+      G.approval=clamp(G.approval-2);
+      G.stability=clamp(G.stability-1);
+      addHistory("The proposed measure failed to pass the legislature: "+p.text);
+      G.proposal=null;
+      $("proposal").innerHTML='<p class="bad">The legislature rejected the proposal. The government cannot implement it through this route.</p>';
+      render();
+      saveCampaign();
+      return;
+    }
+    addHistory("The legislature approved the proposal for review: "+p.text);
+  }
+
+  // War decision — only an abstract political event
+  if(p.kind==="war") {
+    if(!p.target) {
+      alert("Name a country.");
+      G.money+=p.cost;
+      return;
+    }
+    G.conflicts.push({a:G.country,b:p.target,active:true,label:G.country+"–"+p.target+" conflict"});
+    const rel=getRelation(p.target);
+    if(rel)rel.score=-100;
+    applyEffects(p.effects);
+    addHistory("A formal conflict with "+p.target+" has begun. Political, economic, diplomatic, and humanitarian consequences will be simulated.");
+    setEvent("A new international conflict involving "+p.target+" has begun.");
+  }
+
+  else if(p.kind==="election") {
+    G.earlyElection=true;
+    addHistory("An early election has been scheduled.");
+    G.projects.push(makeProject(p));
+  }
+
+  else if(p.kind==="diplomacy") {
+    if(!p.target) {
+      alert("Name the country for this diplomatic initiative.");
+      G.money+=p.cost;
+      return;
+    }
+    G.projects.push(makeProject(p));
+    addHistory("Diplomatic initiative opened with "+p.target+".");
+  }
+
+  else if(p.kind==="peace") {
+    if(!p.target) {
+      alert("Name a country for the peace initiative.");
+      G.money+=p.cost;
+      return;
+    }
+    G.projects.push(makeProject(p));
+    addHistory("Peace initiative proposed to "+p.target+".");
+  }
+
+  else if(p.kind==="sanctions") {
+    if(p.target) {
+      const rel=getRelation(p.target);
+      if(rel)rel.score=clamp(rel.score-15,-100,100);
+    }
+    applyEffects(p.effects);
+    addHistory("Economic restrictions approved: "+p.text);
+  }
+
+  else if(p.months>1) {
+    const project=makeProject(p);
+    G.projects.push(project);
+    addHistory("Project approved: "+p.text);
+    if(p.blockedByConflict && p.target) {
+      G.approval=clamp(G.approval-3);
+      G.protest=clamp(G.protest+8);
+      addHistory("Public criticism grows over spending abroad during an active conflict.");
+    }
+  }
+
+  else {
+    completePolicy(p);
+  }
+
+  fulfillPromises(p.text);
+  G.proposal=null;
+  $("proposal").innerHTML='<p class="good">Decision approved and entered into the government records.</p>';
+  render();
+  saveCampaign();
+}
+
+function makeProject(p) {
+  return {
+    name:p.text,
+    description:p.description,
+    left:p.months,
+    total:p.months,
+    effects:p.effects||{},
+    groupDelta:p.groupDelta||{},
+    target:p.target||"",
+    kind:p.kind,
+    blockedByConflict:!!p.blockedByConflict,
+    stalled:0,
+    courtRisk:p.courtRisk||0,
+    changeSystem:p.changeSystem||""
+  };
+}
+
+function applyEffects(effects) {
+  for(const [key,value] of Object.entries(effects||{})) {
+    if(key==="money") G.money=Math.max(0,G.money+value);
+    else if(key==="debt") G.debt=clamp(G.debt+value);
+    else if(G[key]!==undefined) G[key]=clamp(G[key]+value);
+  }
+}
+
+function applyGroupChanges(changes) {
+  for(const [name,value] of Object.entries(changes||{})) {
+    const group=G.groups.find(g=>g.name===name);
+    if(group)group.support=clamp(group.support+value);
+  }
+}
+
+function completePolicy(p) {
+  if(p.kind==="law" && G.democracy && p.courtRisk>0) {
+    G.courtCases.push({
+      name:p.text,
+      left:2,
+      risk:p.courtRisk,
+      effects:p.effects,
+      groupDelta:p.groupDelta||{},
+      changeSystem:p.changeSystem||""
+    });
+    addHistory("The law passed the legislature but has been referred for judicial review: "+p.text);
+    return;
+  }
+  applyEffects(p.effects);
+  applyGroupChanges(p.groupDelta);
+  if(p.changeSystem)changeGovernmentSystem(p.changeSystem);
+  G.policyArchive.push(p.text);
+  addHistory("Policy implemented: "+p.text);
+}
+
+function changeGovernmentSystem(name) {
+  G.governmentType=name;
+  if(name==="Authoritarian government") {
+    G.democracy=false;
+    G.legislature="National assembly (powers reduced)";
+    G.systemDescription="The government system has changed in the simulation. Democratic checks and competitive political oversight are no longer modeled as fully active.";
+  } else if(name==="Parliamentary democracy") {
+    G.democracy=true;
+    G.legislature=G.country==="Israel"?"Knesset":"National legislature";
+    G.electionMonths=48;
+    G.systemDescription="A democratic transition has taken place. The simulation now models legislative oversight, public demonstrations, elections, and judicial review.";
+  }
+  addHistory("Government system changed: "+name);
+}
+
+function isTargetInConflict(target) {
+  return !!target && countryInConflict(target);
+}
+
+function fulfillPromises(projectText) {
+  const text=projectText.toLowerCase();
+  G.promises.forEach(p=>{
+    if(p.keyword && text.includes(p.keyword))p.fulfilled=true;
+  });
+  G.promises=G.promises.filter(p=>!p.fulfilled);
+}
+
+function publishAnnouncement() {
+  const text=$("announcementInput").value.trim();
+  if(!text)return;
+  const lower=text.toLowerCase();
+  let keyword="";
+  if(lower.includes("school")||lower.includes("education"))keyword="school";
+  else if(lower.includes("hospital")||lower.includes("health"))keyword="hospital";
+  else if(lower.includes("job")||lower.includes("employment"))keyword="job";
+  else if(lower.includes("festival"))keyword="festival";
+  else if(lower.includes("transport"))keyword="transport";
+  else if(lower.includes("energy"))keyword="energy";
+
+  G.promises.push({text,keyword,left:4,fulfilled:false});
+  G.approval=clamp(G.approval+2);
+  G.trust=clamp(G.trust+1);
+  addHistory("PUBLIC ANNOUNCEMENT: "+text);
+  addHistory("The announcement raised expectations among citizens.");
+  $("announcementInput").value="";
+  render();
+  saveCampaign();
+}
+
+function publishConsultation() {
+  G.money=Math.max(0,G.money-1);
+  G.trust=clamp(G.trust+3);
+  G.protest=clamp(G.protest-5);
+  G.approval=clamp(G.approval+1);
+  addHistory("The government opened a public consultation.");
+  setEvent("Citizens and community organizations were invited to submit feedback.");
+  render();
+  saveCampaign();
+}
+
+function meetDemonstrators() {
+  G.money=Math.max(0,G.money-1);
+  G.trust=clamp(G.trust+4);
+  G.protest=clamp(G.protest-10);
+  G.stability=clamp(G.stability+2);
+  addHistory("Government representatives met with demonstration organizers.");
+  setEvent("The government opened talks with representatives of the demonstrators.");
+  render();
+  saveCampaign();
+}
+
+/* DIPLOMACY */
+function diplomaticAction() {
+  const target=$("diplomacyTarget").value;
+  const action=$("diplomacyAction").value;
+  const rel=getRelation(target);
+  if(!rel)return;
+  if(G.money<2) {
+    alert("Not enough treasury funds.");
+    return;
+  }
+
+  if(action==="dialogue") {
+    G.money-=2;
+    const gain=isAtWar(G.country,target)?1:4;
+    rel.score=clamp(rel.score+gain,-100,100);
+    addHistory("Requested diplomatic talks with "+target+".");
+    setEvent(target+" received a request for diplomatic talks. The response is not guaranteed.");
+  }
+
+  if(action==="aid") {
+    G.money-=5;
+    if(isAtWar(G.country,target)) {
+      rel.score=clamp(rel.score+2,-100,100);
+      addHistory("Humanitarian assistance was offered to "+target+" through a proposed neutral channel.");
+      setEvent("The humanitarian offer faces serious access and political obstacles.");
+    } else {
+      rel.score=clamp(rel.score+7,-100,100);
+      addHistory("Humanitarian assistance was offered to "+target+".");
+      setEvent(target+" is considering the proposed assistance.");
+    }
+  }
+
+  if(action==="trade") {
+    G.money-=3;
+    if(isAtWar(G.country,target)) {
+      rel.score=clamp(rel.score-1,-100,100);
+      addHistory("Trade agreement proposal to "+target+" was delayed because of active conflict.");
+      setEvent("The trade proposal cannot proceed normally during active conflict.");
+    } else if(rel.score<0) {
+      addHistory(target+" expressed reservations about the trade proposal.");
+      setEvent("Trade negotiations with "+target+" are difficult because of poor relations.");
+    } else {
+      rel.score=clamp(rel.score+5,-100,100);
+      G.economy=clamp(G.economy+1);
+      addHistory("Trade negotiations with "+target+" made progress.");
+      setEvent("A trade proposal is being discussed with "+target+".");
+    }
+  }
+
+  if(action==="sanctions") {
+    G.money-=2;
+    rel.score=clamp(rel.score-14,-100,100);
+    G.economy=clamp(G.economy-2);
+    G.reputation=clamp(G.reputation+1);
+    addHistory("Economic sanctions imposed on "+target+".");
+    setEvent(target+" criticized the sanctions and may consider retaliation.");
+  }
+
+  if(action==="treaty") {
+    G.money-=3;
+    if(isAtWar(G.country,target) || rel.score<20) {
+      addHistory(target+" rejected or postponed the treaty proposal.");
+      setEvent("The treaty proposal was not accepted.");
+    } else {
+      rel.score=clamp(rel.score+7,-100,100);
+      G.reputation=clamp(G.reputation+3);
+      addHistory("A treaty proposal with "+target+" entered negotiations.");
+      setEvent("Diplomatic talks about a possible treaty have begun.");
+    }
+  }
+
+  if(action==="peace") {
+    G.money-=3;
+    if(isAtWar(G.country,target)) {
+      G.projects.push({
+        name:"Peace negotiations with "+target,
+        description:"A diplomatic process seeking a ceasefire or negotiated settlement. Both sides may refuse or impose conditions.",
+        left:4,total:4,effects:{stability:4,reputation:4},
+        groupDelta:{},target,kind:"peace",blockedByConflict:false,stalled:0,
+        courtRisk:0,changeSystem:""
+      });
+      addHistory("Peace negotiations requested with "+target+".");
+      setEvent("Peace negotiations have been proposed. The conflict remains active until an agreement is reached.");
+    } else {
+      rel.score=clamp(rel.score+3,-100,100);
+      addHistory("A regional peace and cooperation initiative was proposed to "+target+".");
+    }
+  }
+
+  render();
+  saveCampaign();
+}
+
+/* PROJECTS, COURTS AND MONTHLY SIMULATION */
+function processProjects() {
+  const remaining=[];
+  for(const p of G.projects) {
+    if(p.blockedByConflict && isTargetInConflict(p.target)) {
+      p.stalled++;
+      if(p.stalled===1 || p.stalled%3===0) {
+        addHistory("Project stalled because access to "+p.target+" remains blocked by conflict: "+p.name);
+      }
+      remaining.push(p);
+      continue;
+    }
+
+    p.left--;
+    if(p.left>0) {
+      remaining.push(p);
+      continue;
+    }
+
+    if(p.kind==="peace") {
+      const rel=getRelation(p.target);
+      const score=rel?rel.score:-50;
+      const chance=clamp(30+(score+100)*.25,8,65);
+      if(Math.random()*100<chance) {
+        const conflict=G.conflicts.find(c=>c.active &&
+          ((c.a===G.country&&c.b===p.target)||(c.b===G.country&&c.a===p.target)));
+        if(conflict)conflict.active=false;
+        if(rel)rel.score=clamp(rel.score+18,-100,100);
+        applyEffects(p.effects);
+        addHistory("A ceasefire agreement was reached with "+p.target+". The conflict is no longer marked active in this campaign.");
+        setEvent("A ceasefire agreement was reached with "+p.target+".");
+      } else {
+        addHistory("Peace negotiations with "+p.target+" stalled. The conflict remains active.");
+        setEvent("Peace negotiations stalled because the parties could not agree on terms.");
+      }
+      continue;
+    }
+
+    if(p.kind==="election") {
+      conductElection();
+      continue;
+    }
+
+    if(p.kind==="diplomacy") {
+      const rel=getRelation(p.target);
+      if(rel) {
+        if(isAtWar(G.country,p.target)) {
+          addHistory("Diplomatic outreach with "+p.target+" made little progress during active conflict.");
+        } else {
+          rel.score=clamp(rel.score+random(1,5),-100,100);
+          applyEffects(p.effects);
+          addHistory("Diplomatic initiative with "+p.target+" made limited progress.");
+        }
+      }
+      continue;
+    }
+
+    if(p.kind==="law" && G.democracy && p.courtRisk>0) {
+      G.courtCases.push({
+        name:p.name,left:2,risk:p.courtRisk,effects:p.effects,
+        groupDelta:p.groupDelta||{},changeSystem:p.changeSystem||""
+      });
+      addHistory("The law was referred for judicial review: "+p.name);
+      continue;
+    }
+
+    applyEffects(p.effects);
+    applyGroupChanges(p.groupDelta);
+    if(p.changeSystem)changeGovernmentSystem(p.changeSystem);
+    G.policyArchive.push(p.name);
+    addHistory("PROJECT COMPLETED: "+p.name);
+    if(p.kind==="schoolAbroad") {
+      const rel=getRelation(p.target);
+      if(rel)rel.score=clamp(rel.score+3,-100,100);
+      addHistory("The education project in "+p.target+" reached its completion stage.");
+    }
+  }
+  G.projects=remaining;
+}
+
+function processCourtCases() {
+  const remaining=[];
+  for(const c of G.courtCases) {
+    c.left--;
+    if(c.left>0) {
+      remaining.push(c);
+      continue;
+    }
+    if(Math.random()<c.risk) {
+      addHistory("COURT RULING: The court suspended or blocked the policy: "+c.name);
+      G.trust=clamp(G.trust+2);
+      G.stability=clamp(G.stability+1);
+    } else {
+      applyEffects(c.effects);
+      applyGroupChanges(c.groupDelta);
+      if(c.changeSystem)changeGovernmentSystem(c.changeSystem);
+      addHistory("COURT RULING: The policy survived judicial review: "+c.name);
+    }
+  }
+  G.courtCases=remaining;
+}
+
+function updatePromisedPolicies() {
+  const remaining=[];
+  for(const p of G.promises) {
+    p.left--;
+    if(p.left<=0) {
+      G.trust=clamp(G.trust-5);
+      G.approval=clamp(G.approval-3);
+      addHistory("PUBLIC TRUST FELL: The government did not deliver on its announcement: "+p.text);
+    } else {
+      remaining.push(p);
+    }
+  }
+  G.promises=remaining;
+}
+
+function updateDemonstrations() {
+  const lowApproval=Math.max(0,55-G.approval);
+  const lowRights=Math.max(0,55-G.rights);
+  const lowTrust=Math.max(0,50-G.trust);
+  const average=G.groups.reduce((sum,g)=>sum+g.support,0)/G.groups.length;
+
+  let pressure=lowApproval*.65+lowRights*.45+lowTrust*.25+Math.max(0,50-average)*.35;
+  G.protest=clamp(G.protest*.65+pressure*.35);
+
+  if(G.protest>=55) {
+    addHistory("Large public demonstrations are taking place. Citizens are demanding policy changes.");
+    if(G.democracy) {
+      addHistory("Peaceful public assembly and political criticism remain part of the democratic process in this simulation.");
+    }
+    G.stability=clamp(G.stability-1);
+  } else if(G.protest>=25) {
+    addHistory("Public demonstrations took place in response to government policy.");
+  }
+}
+
+function worldActorsAct() {
+  // Other governments make small independent changes.
+  const r=G.relations[Math.floor(Math.random()*G.relations.length)];
+  if(!r)return;
+  const shift=Math.round(random(-3,3));
+  r.score=clamp(r.score+shift,-100,100);
+  if(shift>=2) {
+    setEvent(r.country+" signaled interest in a limited diplomatic discussion.");
+  } else if(shift<=-2) {
+    setEvent(r.country+" announced a policy that caused diplomatic concern.");
+  } else {
+    setEvent("International markets and diplomatic relations experienced a relatively quiet month.");
+  }
+}
+
+function economyTick() {
+  G.money+=Math.round((7+G.economy*.025)*G.multiplier);
+  G.debt=clamp(G.debt+(G.debt>60?1:0));
+  G.economy=clamp(G.economy+random(-1.6,1.6));
+  G.approval=clamp(G.approval+random(-.9,.9));
+  G.trust=clamp(G.trust+random(-.6,.6));
+  G.stability=clamp(G.stability+random(-.7,.7));
+
+  const active=G.conflicts.filter(c=>c.active &&
+    (c.a===G.country||c.b===G.country));
+  if(active.length) {
+    G.money=Math.max(0,G.money-5);
+    G.debt=clamp(G.debt+1);
+    G.economy=clamp(G.economy-1);
+    G.approval=clamp(G.approval-1);
+    addHistory("Active conflict created additional economic and political pressure.");
+  }
+
+  if(G.debt>80) {
+    G.economy=clamp(G.economy-1);
+    G.approval=clamp(G.approval-1);
+  }
+}
+
+function conductElection() {
+  G.earlyElection=false;
+  const average=G.groups.reduce((sum,g)=>sum+g.support,0)/G.groups.length;
+  const score=(G.approval+G.trust+average)/3+random(-12,12);
+  if(score>=50) {
+    G.approval=clamp(G.approval+4);
+    G.coalition=clamp(G.coalition+3);
+    addHistory("ELECTION RESULT: The governing parties retained power in this simulated election.");
+    setEvent("The governing coalition retained office after the election.");
+  } else {
+    G.approval=clamp(G.approval+2);
+    G.coalition=clamp(random(42,62));
+    G.stability=clamp(G.stability-3);
+    addHistory("ELECTION RESULT: A new coalition took office. The campaign continues under the new government.");
+    setEvent("The governing coalition changed after the election. The country continues.");
+  }
+  G.electionMonths=48;
+}
+
+function advanceMonth() {
+  if(!G || !G.running)return;
+  $("nextMonthButton").disabled=true;
+  setStatus("Processing monthly simulation...");
+
+  G.month++;
+  if(G.month>12) {
+    G.month=1;
+    G.year++;
+  }
+  G.elapsed++;
+
+  economyTick();
+  processProjects();
+  processCourtCases();
+  updatePromisedPolicies();
+  updateDemonstrations();
+  worldActorsAct();
+
+  if(G.democracy) {
+    G.electionMonths--;
+    if(G.earlyElection && G.elapsed%2===0)conductElection();
+    else if(G.electionMonths<=0)conductElection();
+  }
+
+  if(G.stability<=0 || G.economy<=0) {
+    G.running=false;
+    addHistory("STATE CRISIS: Government institutions and the economy have reached a severe crisis. The campaign is paused for review.");
+    $("statusDisplay").textContent="State crisis";
+    $("statusDisplay").className="bad";
+  } else if(G.approval<=0) {
+    addHistory("GOVERNMENT CRISIS: The government has lost public confidence. An early political transition may follow.");
+    G.earlyElection=G.democracy;
+    G.approval=5;
+  }
+
+  render();
+  saveCampaign();
+  $("nextMonthButton").disabled=!G.running;
+  setStatus("Month processed. World simulation updated.");
+}
+
+/* INITIAL BUTTON STATE */
+(function init() {
+  $("loadButton").disabled=!localStorage.getItem("WORLD_ORDER_SAVE");
+})();
+</script>
+</body>
+</html>
